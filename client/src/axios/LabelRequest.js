@@ -13,7 +13,7 @@ class LabelRequest {
     }
 
     static async getLabelStatistics(label, labelValues, currency, 
-        dateFrom, dateTo, mode) {
+        dateFrom, dateTo, mode, dateType) {
         const response = await axios.get('/api/labels/labelstatistics', {
         params: {
             label,
@@ -21,7 +21,8 @@ class LabelRequest {
             currency,
             dateFrom,
             dateTo,
-            mode
+            mode,
+            dateType
         }
         });
         return response.data;

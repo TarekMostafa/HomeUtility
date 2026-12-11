@@ -51,7 +51,7 @@ class Label {
     }
 
     async getLabelsByDates({label, labelValues, currency, 
-        dateFrom, dateTo, mode}) {
+        dateFrom, dateTo, mode, dateType}) {
         //Check Currency
         const currencyObj = await CurrencyRepo.getCurrency(currency);
         if(!currencyObj) throw new Exception('CURR_NOT_EXIST', currency);
@@ -68,11 +68,12 @@ class Label {
             let {labelTotal, details} = await this.getDetails(label, 
                 labelValues, currency, 
             dateRanges[i].dateFrom, dateRanges[i].dateTo, 
-            currencyObj.currencyDecimalPlace);
+            currencyObj.currencyDecimalPlace, dateType);
             
             detailsList.push({
                 dateFrom: dateRanges[i].dateFrom,
                 dateTo: dateRanges[i].dateTo,
+                dateType: dateType,
                 details,
                 labelTotal,
                 labelTotalFormatted: AmountHelper.formatAmount(labelTotal,
@@ -88,11 +89,18 @@ class Label {
     }
 
     async getDetails(label, labelValues, currency, dateFrom, dateTo,
-        currencyDecimalPlace
+        currencyDecimalPlace, dateType
     ) {
         // Construct Where Condition
         let whereQuery = {};
-        whereQuery.transactionPostingDate = { [Op.between] : [dateFrom, dateTo] };
+
+        //Check dateType
+        if(dateType==='VALUE') {
+            whereQuery.transactionValueDate = { [Op.between] : [dateFrom, dateTo] };
+        } else {
+            whereQuery.transactionPostingDate = { [Op.between] : [dateFrom, dateTo] };
+        }
+
         if(labelValues) {
             whereQuery[`transactionLabel${label}`] = {
                 [Op.in] : labelValues

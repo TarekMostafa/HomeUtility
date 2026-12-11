@@ -15,7 +15,8 @@ function LabelLinkDetails({transactions, expenseDetails, show, onHide, data}) {
         if(data.dateFrom) {
             return `"${data.labelName}" label data from 
                     ${moment(data.dateFrom).format('DD/MM/YYYY')} to 
-                    ${moment(data.dateTo).format('DD/MM/YYYY')} in ${data.currency}`
+                    ${moment(data.dateTo).format('DD/MM/YYYY')} in ${data.currency}
+                     (${data.dateType})`
         }
 
         return `"${data.labelName}" label data in ${data.currency}`
@@ -28,7 +29,7 @@ function LabelLinkDetails({transactions, expenseDetails, show, onHide, data}) {
                 <Tab eventKey="combineData" title="Transactions & Expenses Data">
                     <br />
                     <TransactionExpenseTable transactions={transactions}
-                    expenseDetails={expenseDetails} />
+                    expenseDetails={expenseDetails} dateType={data.dateType}/>
                 </Tab>
                 <Tab eventKey="transactionData" title="Transactions Data">
                     <br />

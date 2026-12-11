@@ -7,11 +7,17 @@ function TransactionExpenseTable (props) {
     && props.expenseDetails && Array.isArray(props.expenseDetails)))
         return null;
 
-    let transactionExpenseList = props.transactions.map(t => {
+    //sort transaction depends on date type
+    let _transactions = [...props.transactions];
+    if(props.dateType === 'VALUE'){
+        _transactions.sort((a, b) => new Date(b.transactionValueDate) - new Date(a.transactionValueDate));
+    }
+    let transactionExpenseList = _transactions.map(t => {
         let amount = t.transactionAmountFormatted;
         if(t.transactionCRDR==="Debit") amount="-"+amount.trim();
         return { 
-            date: t.transactionValueDate,
+            date: (props.dateType === 'VALUE' ? 
+                t.transactionValueDate : t.transactionPostingDate),
             amount: amount,
             currency: t.accountCurrency,
             description: t.transactionNarrative,

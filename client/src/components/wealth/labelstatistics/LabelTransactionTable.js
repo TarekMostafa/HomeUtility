@@ -28,6 +28,7 @@ function LabelTransactionTable (props) {
                     rows && rows.map( (row, index) => {
                         const dateFrom = props.rowsData[index][0];
                         const dateTo = props.rowsData[index][1];
+                        const dateType = props.rowsData[index][2];
                         return (
                             <tr key={index+1}>
                                 <td>{index+1}</td>
@@ -50,7 +51,8 @@ function LabelTransactionTable (props) {
                                                     props.label, headers[index+1], props.currency, 
                                                     dateFrom, 
                                                     dateTo,
-                                                    data
+                                                    data,
+                                                    dateType
                                                 )}>
                                                     {data}
                                                 </Button>

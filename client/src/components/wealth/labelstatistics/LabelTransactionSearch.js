@@ -24,6 +24,7 @@ const initialState = {
     mode: '',
     dateFrom: '',
     dateTo: '',
+    dateType: 'POST',  //POST or VALUE
     message: '',
     headers: ['Total'],
     rows: [],
@@ -104,7 +105,7 @@ function LabelTransactionSearch () {
         // Get Label Statistics
         LabelRequest.getLabelStatistics(formData.label, formData.labelValues,
             formData.currency, formData.dateFrom, formData.dateTo, 
-            formData.mode)
+            formData.mode, formData.dateType)
         .then( (result) => {
 
             let rows = [...formData.rows];
@@ -124,7 +125,9 @@ function LabelTransactionSearch () {
                     if(!row[counter]) row[counter] = '';
                 }
                 rows = [...rows, row];
-                rowsData = [...rowsData, [result.detailsList[i].dateFrom, result.detailsList[i].dateTo]];
+                rowsData = [...rowsData, [result.detailsList[i].dateFrom, 
+                                result.detailsList[i].dateTo, 
+                                result.detailsList[i].dateType]];
 
                 if(row.length>highestRowIndex) highestRowIndex=row.length;
             }
@@ -159,9 +162,9 @@ function LabelTransactionSearch () {
         setFormData({...initialState});
     }
 
-    const handleDetailsClick = (labelNum, labelValue, currency, dateFrom, dateTo, total) => {
+    const handleDetailsClick = (labelNum, labelValue, currency, dateFrom, dateTo, total, dateType) => {
         TransactionRequest.getTransactions(999, 0, [], [], dateFrom, 
-            dateTo, null, null, null, [currency], 'POST', null, 
+            dateTo, null, null, null, [currency], dateType, null, 
             (labelNum==="1"?labelValue:null), 
             (labelNum==="2"?labelValue:null), 
             (labelNum==="3"?labelValue:null), 
@@ -174,7 +177,8 @@ function LabelTransactionSearch () {
                 currency,
                 dateFrom,
                 dateTo,
-                total
+                total,
+                dateType
             })
             setModalLabelDetailShow(true);
         })
@@ -260,7 +264,7 @@ function LabelTransactionSearch () {
                         onChange={handleLabelChipChange} name="labelValues"
                         placeholder="label values"/>
                     </Col>
-                    <Col xs={{ span: 2, offset: 4 }}>
+                    <Col xs={2}>
                         <Form.Control as="select" size="sm" name="mode" 
                             onChange={e=>handleChange(e, true)}
                             value={formData.mode}>
@@ -268,6 +272,16 @@ function LabelTransactionSearch () {
                             <option key='M' value='M'>Monthly</option>
                             <option key='Y' value='Y'>Yearly</option>
                         </Form.Control> 
+                    </Col>
+                    <Col xs={4}>
+                        <div>
+                            <Form.Check inline type='radio' id={`default-radioPosting`} 
+                            label={`Posting Date`} checked={formData.dateType!=='VALUE'} 
+                            onChange={handleChange} name='dateType' value='POST' readOnly={formData.rows.length > 0}/>
+                            <Form.Check inline type='radio' id={`default-radioValue`} 
+                            label={`Value Date`} checked={formData.dateType==='VALUE'} 
+                            onChange={handleChange} name='dateType' value='VALUE' readOnly={formData.rows.length > 0}/>
+                        </div>
                     </Col>
                 </Row>
                 <Row>
