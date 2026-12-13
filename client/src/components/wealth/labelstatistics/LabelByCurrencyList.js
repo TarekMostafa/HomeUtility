@@ -96,6 +96,7 @@ function LabelByCurrencyList () {
         ).then( response => {
             setTransactions(response.transactions);
             setTransactionsData({
+                label: labelNumber,
                 labelName: labelValue,
                 currency: labelCurrency,
                 total

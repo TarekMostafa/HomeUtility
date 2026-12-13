@@ -71,11 +71,11 @@ class ExpenseDetailRepo {
       attributes: [
         [sequelize.fn('sum', sequelize.literal(
           'Round(expenseAmount*(case when expenseAmount < 0 then 1 else -1 end),3)')), "total"]
-        ,[labelField, "label"]],
+        ,[Sequelize.fn('COALESCE', Sequelize.col(labelField), ''), "label"]],
       include: [
             { model: CurrencyModel, as: 'currency', attributes: [] }
       ], 
-      group: [labelField],
+      group: [Sequelize.fn('COALESCE', Sequelize.col(labelField), '')],
       where: {
         ...whereQuery,
         expenseCurrency: currency

@@ -29,7 +29,7 @@ function LabelLinkDetails({transactions, expenseDetails, show, onHide, data}) {
                 <Tab eventKey="combineData" title="Transactions & Expenses Data">
                     <br />
                     <TransactionExpenseTable transactions={transactions}
-                    expenseDetails={expenseDetails} dateType={data.dateType}/>
+                    expenseDetails={expenseDetails} data={data}/>
                 </Tab>
                 <Tab eventKey="transactionData" title="Transactions Data">
                     <br />

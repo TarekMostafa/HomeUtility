@@ -112,7 +112,7 @@ class TransactionRepo {
       attributes: [
         [sequelize.fn('sum', sequelize.literal(
           'Round(transactionAmount*(case when transactionCRDR = \'Credit\' then 1 else -1 end),3)')), "total"]
-        ,[labelField, "label"]],
+        ,[Sequelize.fn('COALESCE', Sequelize.col(labelField), ''), "label"]],
       include: [
         { model: AccountModel, as: 'account', attributes: [],
           include: [
@@ -123,7 +123,7 @@ class TransactionRepo {
           }
         }
       ],
-      group: [labelField],
+      group: [Sequelize.fn('COALESCE', Sequelize.col(labelField), '')],
       where: {
         ...whereQuery
       },

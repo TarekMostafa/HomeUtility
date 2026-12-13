@@ -50,8 +50,9 @@ class Label {
         return labels;
     }
 
-    async getLabelsByDates({label, labelValues, currency, 
-        dateFrom, dateTo, mode, dateType}) {
+    async getLabelsByDates({label, currency, 
+        dateFrom, dateTo, mode, dateType, 
+        labelCondition, labelValues, allowEmpty}) {
         //Check Currency
         const currencyObj = await CurrencyRepo.getCurrency(currency);
         if(!currencyObj) throw new Exception('CURR_NOT_EXIST', currency);
@@ -65,10 +66,10 @@ class Label {
         let detailsList = [];
         const dateRanges = this.getDateRanges(_dateFrom, _dateTo, mode);
         for(let i=0; i<dateRanges.length; i++) {
-            let {labelTotal, details} = await this.getDetails(label, 
-                labelValues, currency, 
+            let {labelTotal, details} = await this.getDetails(label, currency, 
             dateRanges[i].dateFrom, dateRanges[i].dateTo, 
-            currencyObj.currencyDecimalPlace, dateType);
+            currencyObj.currencyDecimalPlace, dateType, 
+            labelCondition, labelValues, allowEmpty);
             
             detailsList.push({
                 dateFrom: dateRanges[i].dateFrom,
@@ -88,8 +89,9 @@ class Label {
         }
     }
 
-    async getDetails(label, labelValues, currency, dateFrom, dateTo,
-        currencyDecimalPlace, dateType
+    async getDetails(label, currency, dateFrom, dateTo,
+        currencyDecimalPlace, dateType, 
+        labelCondition, labelValues, allowEmpty
     ) {
         // Construct Where Condition
         let whereQuery = {};
@@ -102,28 +104,37 @@ class Label {
         }
 
         if(labelValues) {
-            whereQuery[`transactionLabel${label}`] = {
+            whereQuery[`transactionLabel${labelCondition}`] = {
                 [Op.in] : labelValues
             }
-        } else {
+        } 
+
+        if(!allowEmpty) {
+            if(label !== labelCondition || !labelValues)
             whereQuery[`transactionLabel${label}`] = {
                 //[Op.ne]: null
                 [Op.ne]: ''
             }
         }
+        
         let trans_details = await TransactionRepo.getTotalTransactionsGroupByLabel(label, currency, whereQuery);
         whereQuery = {};
         whereQuery.expenseDate = { [Op.between] : [dateFrom, dateTo] };
+        
         if(labelValues) {
-            whereQuery[`expenseLabel${label}`] = {
+            whereQuery[`expenseLabel${labelCondition}`] = {
                 [Op.in] : labelValues
             }
-        } else {
+        } 
+            
+        if(!allowEmpty) {
+            if(label !== labelCondition || !labelValues)
             whereQuery[`expenseLabel${label}`] = {
                 //[Op.ne]: null
                 [Op.ne]: ''
-            } 
+            }
         }
+        
         let exp_details = await ExpenseDetailRepo.getTotalExpensesGroupByLabel(label, currency, whereQuery);
 
         let labelTotal = 0;

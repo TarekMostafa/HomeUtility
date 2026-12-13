@@ -103,9 +103,10 @@ function LabelTransactionSearch () {
             });
         }
         // Get Label Statistics
-        LabelRequest.getLabelStatistics(formData.label, formData.labelValues,
-            formData.currency, formData.dateFrom, formData.dateTo, 
-            formData.mode, formData.dateType)
+        LabelRequest.getLabelStatistics(formData.label, formData.currency,
+            formData.dateFrom, formData.dateTo, 
+            formData.mode, formData.dateType, 
+            formData.label, formData.labelValues)
         .then( (result) => {
 
             let rows = [...formData.rows];
@@ -173,6 +174,7 @@ function LabelTransactionSearch () {
         ).then( response => {
             setTransactions(response.transactions);
             setTransactionsData({
+                label: labelNum,
                 labelName: labelValue,
                 currency,
                 dateFrom,
