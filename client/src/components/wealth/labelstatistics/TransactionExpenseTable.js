@@ -144,36 +144,39 @@ function TransactionExpenseTable (props) {
 
     return (
         <>
-        <FormContainer>
-            <Form>
-                <Row>
-                    <Col xs={4}>
-                        <Form.Control as="select" size="sm" name="label" 
-                            onChange={handleChange}
-                            value={formData.label}>
-                            <option value=''>Label</option>
-                            <LabelDropDown />
-                        </Form.Control> 
-                    </Col>
-                        <SplitButton id="dropdown-split-variants-primary" 
-                        size="sm" variant="primary" 
-                        disabled={formData.isLoading} 
-                        title={renderButtonTitle("List")} 
-                        onClick={handleListClick}>
-                            <Dropdown.Item onClick={handleResetClick}>
-                                {renderButtonTitle("Reset")}
-                            </Dropdown.Item>
-                        </SplitButton>
-                    <Col>
-                    </Col>
-                </Row>
-                <Row>
-                    <Col>
-                        <Form.Text className='text-danger'>{formData.message}</Form.Text>
-                    </Col>
-                </Row> 
-            </Form>    
-        </FormContainer>
+        {
+            props.data && props.data.showChildLabel &&
+            <FormContainer>
+                <Form>
+                    <Row>
+                        <Col xs={4}>
+                            <Form.Control as="select" size="sm" name="label" 
+                                onChange={handleChange}
+                                value={formData.label}>
+                                <option value=''>Label</option>
+                                <LabelDropDown />
+                            </Form.Control> 
+                        </Col>
+                        <Col>
+                            <SplitButton id="dropdown-split-variants-primary" 
+                            size="sm" variant="primary" 
+                            disabled={formData.isLoading} 
+                            title={renderButtonTitle("List")} 
+                            onClick={handleListClick}>
+                                <Dropdown.Item onClick={handleResetClick}>
+                                    {renderButtonTitle("Reset")}
+                                </Dropdown.Item>
+                            </SplitButton>
+                        </Col>
+                    </Row>
+                    <Row>
+                        <Col>
+                            <Form.Text className='text-danger'>{formData.message}</Form.Text>
+                        </Col>
+                    </Row> 
+                </Form>    
+            </FormContainer>
+        }
         {
             Array.isArray(labels) && labels.length > 0 && <FormContainer>
                 {

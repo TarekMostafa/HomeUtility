@@ -99,6 +99,7 @@ function LabelByCurrencyList () {
                 label: labelNumber,
                 labelName: labelValue,
                 currency: labelCurrency,
+                showChildLabel: false,
                 total
             })
             setModalLabelDetailShow(true);

@@ -25,6 +25,7 @@ const initialState = {
     dateFrom: '',
     dateTo: '',
     dateType: 'POST',  //POST or VALUE
+    labelCondition: '',
     message: '',
     headers: ['Total'],
     rows: [],
@@ -95,6 +96,12 @@ function LabelTransactionSearch () {
                 message: 'Posting date from must be less than or equal to Posting date to'
             });
             return;
+        } else if (formData.labelValues.length > 0 && !formData.labelCondition) {
+            setFormData({
+                ...formData,
+                message: 'label condition can not be empty when there are values'
+            });
+            return; 
         } else {
             setFormData({
                 ...formData,
@@ -106,7 +113,7 @@ function LabelTransactionSearch () {
         LabelRequest.getLabelStatistics(formData.label, formData.currency,
             formData.dateFrom, formData.dateTo, 
             formData.mode, formData.dateType, 
-            formData.label, formData.labelValues)
+            formData.labelCondition, formData.labelValues)
         .then( (result) => {
 
             let rows = [...formData.rows];
@@ -180,7 +187,8 @@ function LabelTransactionSearch () {
                 dateFrom,
                 dateTo,
                 total,
-                dateType
+                dateType,
+                showChildLabel: true,
             })
             setModalLabelDetailShow(true);
         })
@@ -262,6 +270,12 @@ function LabelTransactionSearch () {
                 </Row>
                 <Row>
                     <Col xs={4}>
+                        <Form.Control as="select" size="sm" name="labelCondition" 
+                            onChange={handleChange}
+                            value={formData.labelCondition}>
+                            <option value=''>Label Condition</option>
+                            <LabelDropDown />
+                        </Form.Control> 
                         <LabelsChips value={formData.labelValues} 
                         onChange={handleLabelChipChange} name="labelValues"
                         placeholder="label values"/>
